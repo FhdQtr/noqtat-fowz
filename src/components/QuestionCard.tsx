@@ -70,7 +70,7 @@ export function QuestionBody({
       >
         {q.question}
       </h2>
-      {reveal && showCorrect && q.type !== "acting" && (q.options?.length ?? 0) > 0 && (
+      {reveal && showCorrect && q.type !== "acting" && q.options?.[q.answer] != null && (
         <div className="text-sm text-muted-foreground">
           الإجابة الصحيحة: <span className="text-emerald2-light font-bold">{q.options[q.answer]}</span>
         </div>

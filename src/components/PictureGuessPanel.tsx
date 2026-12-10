@@ -78,7 +78,7 @@ export default function PictureGuessPanel({ match, matchCode, teamCode, host = f
     </div> : null}
     {error ? <div role="alert" className="mt-4 text-center text-maroon-light"><p>{error}</p>{!view && privateAccess ? <button onClick={() => setRetry((v) => v + 1)} className="btn-ghost-gold mt-2">إعادة تحميل الصورة</button> : null}</div> : null}
     {revealed ? <p role="status" className="mt-5 text-center font-black text-gold-light">
-      {duel.winnerTeam ? `فريق ${match.teams[duel.winnerTeam]?.name} فاز، +${duel.points} نقطة` : "ما أحد فاز"}
+      {duel.winnerTeam ? `فريق ${match.teams[duel.winnerTeam]?.name} فاز، \u2066+${duel.points}\u2069 نقطة` : "ما أحد فاز"}
     </p> : null}
   </section>;
 }

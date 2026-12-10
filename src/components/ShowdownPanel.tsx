@@ -5,6 +5,7 @@ import { ANSWER_LETTERS } from "../lib/answers";
 import { TEAM_COLORS } from "../types/game";
 import { useServerNow } from "../lib/useServerNow";
 import PictureGuessPanel from "./PictureGuessPanel";
+import { ltr } from "../lib/utils";
 
 interface ShowdownPanelProps {
   matchCode?: string;
@@ -52,7 +53,7 @@ export default function ShowdownPanel({ match, matchCode, host, teamCode, submit
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-gold/15 px-4 py-2 font-cairo font-black text-gold-light">
           <Zap className="h-5 w-5" />
-          مواجهة الجميع #{showdown.number}
+          مواجهة الجميع <bdi dir="ltr">#{showdown.number}</bdi>
         </div>
         <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/25 px-4 py-2 font-cairo font-black">
           <Trophy className="h-4 w-4 text-gold-light" />
@@ -150,7 +151,7 @@ export default function ShowdownPanel({ match, matchCode, host, teamCode, submit
                 })}
               </div>
               <div className={`rounded-2xl border px-4 py-4 text-center font-cairo font-black ${winner ? "border-emerald2/60 bg-emerald2/10 text-emerald2-light" : "border-maroon/60 bg-maroon/10 text-maroon-light"}`}>
-                {winner ? `الأسرع بالإجابة الصحيحة: فريق ${winner.name} · +${showdown.points} نقطة` : "لم يجب أي فريق إجابة صحيحة"}
+                {winner ? `الأسرع بالإجابة الصحيحة: فريق ${winner.name} · ${ltr(`+${showdown.points}`)} نقطة` : "لم يجب أي فريق إجابة صحيحة"}
               </div>
               {teamCode ? <p className="text-center text-xs font-bold text-muted-foreground">المقدم سيعيدكم للمسابقة بعد مشاهدة النتيجة</p> : null}
             </div>

@@ -419,7 +419,7 @@ function TvEnding({ match }: { match: Match }) {
             <div key={t.code} className="glass-card px-6 py-4 text-center" style={{ borderColor: `${c.hex}88` }}>
               <div className="text-xs text-muted-foreground">المركز {i + 1}</div>
               <div className="font-cairo font-black text-xl" style={{ color: c.light }}>{t.name}</div>
-              <div className="font-cairo font-black text-3xl text-gold-gradient">{t.score}</div>
+              <div className="font-cairo font-black text-3xl text-gold-gradient" dir="ltr">{t.score}</div>
             </div>
           );
         })}

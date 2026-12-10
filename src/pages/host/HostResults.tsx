@@ -27,7 +27,7 @@ export default function HostResults({ match, code }: { match: Match; code: strin
         {isTie ? "تعادل مثير!" : `الفائز: ${winners[0]?.name}`}
       </h1>
       {!isTie && winners[0] && (
-        <p className="mt-2 text-gold-light font-cairo text-xl">{winners[0].score} نقطة</p>
+        <p className="mt-2 text-gold-light font-cairo text-xl"><bdi dir="ltr">{winners[0].score}</bdi> نقطة</p>
       )}
       <div className="mt-8 glass-card p-6 w-full max-w-md">
         {winners.map((t, i) => {
@@ -38,7 +38,7 @@ export default function HostResults({ match, code }: { match: Match; code: strin
               <span className="w-3.5 h-3.5 rounded-full" style={{ background: c.light }} />
               <span className="flex-1 font-cairo font-bold">{t.name}</span>
               <span className="text-xs text-muted-foreground">{t.correctCount} صح · {t.wrongCount} غلط</span>
-              <span className="font-black font-cairo text-gold-gradient text-xl">{t.score}</span>
+              <span className="font-black font-cairo text-gold-gradient text-xl" dir="ltr">{t.score}</span>
             </div>
           );
         })}

@@ -982,6 +982,10 @@ async function submitAnswer(uid, data) {
   }
   const choice = Number(data.choice);
   if (match.state.phase !== "question" || match.state.answer || !Number.isInteger(choice) || choice < 0 || choice >= (match.state.question?.options?.length || 0)) return { status: "late" };
+  // لا تُقبل إجابة اللاعب بعد انتهاء وقت السؤال (مع مهلة قصيرة لتأخر الشبكة).
+  const answerSeconds = Number(match.state.questionDuration || 0) + (match.state.extraTimeUsed ? 15 : 0);
+  const answerStartedAt = Number(match.state.questionStartedAt);
+  if (answerSeconds > 0 && Number.isFinite(answerStartedAt) && answerStartedAt > 0 && now() > answerStartedAt + answerSeconds * 1000 + 2000) return { status: "late" };
   const stateRef = db.ref(`matches/${id}/state`);
   const claimId = `${uid}_${now()}_${randomInt(100000, 999999)}`;
   const claimRef = stateRef.child("answerClaimId");

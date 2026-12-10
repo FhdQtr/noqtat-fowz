@@ -6,6 +6,7 @@ import {
 import type { Match, PowerCardId } from "../types/game";
 import { POWER_CARD_LABEL, powerCardCost, TEAM_COLORS } from "../types/game";
 import { useServerNow } from "../lib/useServerNow";
+import { ltr } from "../lib/utils";
 
 const CARD_ORDER: PowerCardId[] = [
   "extraTime", "swapQuestion", "pickPlayer", "doublePoints", "freeze", "steal",
@@ -33,6 +34,8 @@ interface Props {
   match: Match;
   teamCode: string;
   onUse: (card: PowerCardId, targetPlayerId?: string) => Promise<{ accepted: boolean; reason?: string }>;
+  /** يوضع الزر داخل الصفحة تحت الخيارات بدل أن يطفو فوقها */
+  docked?: boolean;
 }
 
 type CardStatus = "ready" | "waiting" | "locked" | "used";
@@ -102,7 +105,7 @@ const FAILURE_MESSAGE: Record<string, string> = {
   expired: "انتهى وقت السؤال؛ لم يُستخدم الكرت ولم يُخصم شيء من رصيدكم.",
 };
 
-export default function PowerCardsWallet({ match, teamCode, onUse }: Props) {
+export default function PowerCardsWallet({ match, teamCode, onUse, docked = false }: Props) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<PowerCardId | null>(null);
   const [targetPlayerId, setTargetPlayerId] = useState("");
@@ -146,7 +149,7 @@ export default function PowerCardsWallet({ match, teamCode, onUse }: Props) {
     const gained = balance - previousBalance.current;
     previousBalance.current = balance;
     if (gained <= 0) return;
-    setBalanceToast(`+${gained} في رصيد الكروت`);
+    setBalanceToast(`${ltr(`+${gained}`)} في رصيد الكروت`);
     const timer = window.setTimeout(() => setBalanceToast(""), 2800);
     return () => window.clearTimeout(timer);
   }, [balance]);
@@ -188,7 +191,7 @@ export default function PowerCardsWallet({ match, teamCode, onUse }: Props) {
       {balanceToast ? <div className="power-balance-toast">{balanceToast}</div> : null}
       <button
         type="button"
-        className="power-wallet-trigger"
+        className={`power-wallet-trigger${docked ? " is-docked" : ""}`}
         style={{ "--team-card-color": color.light } as React.CSSProperties}
         onClick={() => { setMessage(""); setOpen(true); }}
         aria-label={`فتح كروت الفريق، الرصيد ${balance}`}

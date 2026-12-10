@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { ltr } from "../lib/utils";
 import {
   Tv, Users, Crown, Eye, Repeat2, SkipForward,
   Loader2, LogOut, Timer, CheckCircle2, XCircle, WifiOff,
@@ -35,6 +37,13 @@ export default function HostRoom() {
   const { busy, error: actionError, run: runAction } = useAsyncAction();
   const players = Object.values(match?.players ?? {});
   const showdownFinish = useShowdownFinish(code, match);
+  // زر الإنهاء يحتاج ضغطتين حتى لا تنتهي المسابقة بلمسة خاطئة
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  useEffect(() => {
+    if (!confirmEnd) return;
+    const timeout = setTimeout(() => setConfirmEnd(false), 4000);
+    return () => clearTimeout(timeout);
+  }, [confirmEnd]);
 
   if (connErr)
     return (
@@ -122,8 +131,18 @@ export default function HostRoom() {
           <button onClick={() => window.open(`${PUBLIC_GAME_ORIGIN}/tv/${code}${invites?.viewerKey ? `?key=${encodeURIComponent(invites.viewerKey)}` : ""}`, "_blank", "noopener,noreferrer")} className="btn-ghost-gold !p-2" title="شاشة العرض">
             <Tv className="w-4 h-4" />
           </button>
-          <button onClick={() => act(() => endMatch(code))} className="btn-ghost-gold !p-2 !border-maroon/50 !text-maroon-light" title="إنهاء">
+          <button
+            onClick={() => {
+              if (!confirmEnd) { setConfirmEnd(true); return; }
+              setConfirmEnd(false);
+              act(() => endMatch(code));
+            }}
+            className={`btn-ghost-gold !p-2 !border-maroon/50 !text-maroon-light flex items-center gap-1 ${confirmEnd ? "!bg-maroon/40 !text-white" : ""}`}
+            title={confirmEnd ? "اضغط مرة ثانية لتأكيد الإنهاء" : "إنهاء"}
+            aria-label={confirmEnd ? "اضغط مرة ثانية لتأكيد إنهاء المسابقة" : "إنهاء المسابقة"}
+          >
             <LogOut className="w-4 h-4" />
+            {confirmEnd && <span className="text-xs font-cairo font-bold whitespace-nowrap">تأكيد الإنهاء؟</span>}
           </button>
         </div>
       </div>
@@ -443,7 +462,7 @@ export default function HostRoom() {
               st.isCorrect ? "!border-emerald2/70 text-emerald2-light" : "!border-maroon/70 text-maroon-light"
             }`}>
               {st.isCorrect
-                ? `إجابة صحيحة! +${questionPoints(st)} نقطة`
+                ? `إجابة صحيحة! ${ltr(`+${questionPoints(st)}`)} نقطة`
                 : canPassAfterWrong
                 ? "إجابة خاطئة — يمكن نقل السؤال لفريق آخر"
                 : "إجابة خاطئة — انتهى السؤال بلا نقاط"}

@@ -18,13 +18,13 @@ const TEAM_COLOR_ORDER = ["maroon", "emerald", "royal", "gold"] as const;
 const TYPE_OPTIONS: { id: QuestionType; label: string }[] = [
   { id: "multiple_choice", label: "اختيار من متعدد" },
   { id: "true_false", label: "صح أم خطأ" },
-  { id: "image", label: "معالم بالصور" },
+  { id: "image", label: "خمّن الصورة" },
   { id: "memory", label: "اختبار الذاكرة" },
   { id: "flag", label: "أعلام الدول" },
   { id: "brand", label: "شعارات عالمية" },
   { id: "completion", label: "أكمل المثل" },
   { id: "ordering", label: "ترتيب" },
-  { id: "riddle", label: "ألغاز" },
+  { id: "riddle", label: "لغز" },
   { id: "acting", label: "مثّل المثل" },
   { id: "punishment", label: "سؤال وعقاب" },
 ];
@@ -250,7 +250,7 @@ export default function HostSetup() {
             >
               <Timer className={`w-4 h-4 shrink-0 ${timer > 0 ? "text-gold-light" : "text-muted-foreground"}`} />
               <select
-                value={timer > 0 ? timer : 30}
+                value={timer}
                 onClick={() => { if (timer === 0) setTimer(30); }}
                 onFocus={() => { if (timer === 0) setTimer(30); }}
                 onChange={(e) => setTimer(Number(e.target.value))}
@@ -258,6 +258,7 @@ export default function HostSetup() {
                   timer > 0 ? "text-gold-light" : "text-muted-foreground"
                 } [&>option]:bg-night-800`}
               >
+                <option value={0} disabled hidden>حدّد الوقت</option>
                 {TIMER_OPTIONS.map((s) => (
                   <option key={s} value={s}>{s} ثانية</option>
                 ))}
@@ -295,7 +296,7 @@ export default function HostSetup() {
             </p>
           )}
           <p className="text-xs text-muted-foreground leading-relaxed mb-8">
-            في كل دور يختار الفريق نوع سؤاله من الأنواع المفعّلة. مستوى السؤال يتبع اختيارك أعلاه،
+            في كل دور يختار الفريق نوع سؤاله من الأنواع المفعّلة،
             وتزيد قيمة النوع كلما كرره الفريق، مع حد أقصى يحافظ على تنوع المسابقة.
           </p>
 

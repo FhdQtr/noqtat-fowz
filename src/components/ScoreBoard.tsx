@@ -68,6 +68,7 @@ export default function ScoreBoard({
               className={`text-center font-cairo font-black text-gold-gradient ${
                 big ? "text-3xl sm:text-4xl" : "text-lg"
               }`}
+              dir="ltr"
             >
               {t.score}
             </div>

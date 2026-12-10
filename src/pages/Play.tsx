@@ -107,6 +107,14 @@ export default function Play() {
     st?.viewUntil && (st.phase === "question" || st.phase === "locked") ? 250 : null
   );
 
+  // قفل الإجابة عند انتهاء وقت السؤال (نفس حساب العدّاد الظاهر للاعب)
+  const answerSeconds = match && st ? questionTimerSeconds(match) + (st.extraTimeUsed ? 15 : 0) : 0;
+  const answerDeadline = st?.phase === "question" && st.questionStartedAt && answerSeconds > 0
+    ? st.questionStartedAt + answerSeconds * 1000
+    : null;
+  const deadlineNow = useNow(answerDeadline ? 250 : null);
+  const timeUp = answerDeadline !== null && deadlineNow >= answerDeadline;
+
   // تصفير الاختيار مع كل سؤال جديد أو مرحلة جديدة
   useEffect(() => {
     if (!st) return;
@@ -118,6 +126,7 @@ export default function Play() {
         if (st.targetTeam === teamCode) sfx.questionIn();
       }
       if (st.phase === "choose") {
+        setCardMsg("");
         setChooseMsg("");
         setChoosingType(null);
       }
@@ -154,7 +163,7 @@ export default function Play() {
   };
 
   const answer = async (i: number) => {
-    if (!player || !isMyTurn || myPick !== null || !canAnswer) return;
+    if (!player || !isMyTurn || myPick !== null || !canAnswer || timeUp) return;
     setMyPick(i);
     unlockAudio();
     const res = await submitAnswer(matchCode, player.id, player.name, i);
@@ -308,7 +317,7 @@ export default function Play() {
         <h1 className={`mt-4 text-3xl font-black font-cairo ${won ? "text-gold-gradient" : "text-foreground"}`}>
           {won ? "مبروك! فريقكم البطل" : `فريقكم بالمركز ${myRank}`}
         </h1>
-        <p className="mt-2 text-gold-light font-cairo text-xl">{team.score} نقطة · {team.correctCount} إجابة صحيحة</p>
+        <p className="mt-2 text-gold-light font-cairo text-xl"><bdi dir="ltr">{team.score}</bdi> نقطة · {team.correctCount} إجابة صحيحة</p>
         <div className="mt-5"><ScoreBoard match={match} /></div>
         <LeaveMatchButton matchCode={matchCode} playerId={player.id} storageKey={STORAGE_KEY} />
       </div>
@@ -329,14 +338,14 @@ export default function Play() {
     <div className="min-h-dvh flex flex-col">
       <PowerCardEvent match={match} />
       {st!.phase !== "showdown" && st!.phase !== "showdown_revealed" && st!.question?.type !== "punishment" ? (
-        <PowerCardsWallet match={match} teamCode={teamCode} onUse={activateCard} />
+        <PowerCardsWallet match={match} teamCode={teamCode} onUse={activateCard} docked={st!.phase === "question" && st!.targetTeam === teamCode} />
       ) : null}
       {/* شريط النتائج */}
       <header className="sticky top-0 z-30 bg-night/90 backdrop-blur-md border-b border-gold-faint/30 px-3 py-2.5">
         <ScoreBoard match={match} highlight={st!.targetTeam} />
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center px-4 py-6 gap-5 max-w-lg mx-auto w-full">
+      <main className="flex-1 flex flex-col items-center justify-center px-4 pt-6 pb-10 gap-5 max-w-lg mx-auto w-full">
         {match.tieBreaker?.active && (
           <div className="flex w-full items-center justify-center gap-2 rounded-2xl border border-gold/60 bg-gold/15 px-4 py-3 font-cairo font-black text-gold-light animate-pulse-gold">
             <Zap className="h-5 w-5" /> ساحة الحسم — كل نقطة تصنع الفارق
@@ -564,7 +573,7 @@ export default function Play() {
                               <button
                                 key={i}
                                 onClick={() => answer(i)}
-                                disabled={myPick !== null || !canAnswer}
+                                disabled={myPick !== null || !canAnswer || timeUp}
                                 className="m-answer-option m-answer-option--interactive"
                                 data-state={myPick === i ? "selected" : "default"}
                                 aria-pressed={myPick === i}
@@ -584,6 +593,12 @@ export default function Play() {
                   <div className="flex items-center justify-center gap-2 text-gold-light font-cairo animate-scale-in">
                     <Lock className="w-4 h-4" />
                     انقفلت إجابتك — بانتظار المقدم يكشف
+                  </div>
+                )}
+                {timeUp && myPick === null && canAnswer && (
+                  <div className="flex items-center justify-center gap-2 text-maroon-light font-cairo font-bold animate-scale-in">
+                    <XCircle className="w-4 h-4" />
+                    انتهى الوقت — بانتظار المقدم
                   </div>
                 )}
                 {status === "late" && (
@@ -693,7 +708,7 @@ export default function Play() {
       </main>
 
       {/* خروج */}
-      <footer className="pb-4 flex justify-center">
+      <footer className="order-2 pb-4 flex justify-center">
         <LeaveMatchButton matchCode={matchCode} playerId={player.id} storageKey={STORAGE_KEY} compact />
       </footer>
     </div>
